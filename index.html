@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table booking | Dining hall walk-through</title>
+<meta name="description" content="Walk through the dining hall, pick a date and time, confirm your table on WhatsApp.">
+<style>
+:root{--bg:#0f0d0a;--ink:#f1ebe0;--mute:#b8ad9a;--acc:#d9a441;--line:rgba(241,235,224,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.sans{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header{background:rgba(15,13,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;mix-blend-mode:normal}
+header .logo{font-family:Georgia,serif;font-size:18px;letter-spacing:.04em;text-transform:none}
+header a.cta{border:1px solid var(--ink);padding:10px 16px;text-decoration:none;transition:.2s;background:rgba(15,13,10,.35);backdrop-filter:blur(6px)}
+header a.cta:hover{background:var(--ink);color:var(--bg)}
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%}#stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(10,9,7,.9) 0%,rgba(10,9,7,.7) 28%,rgba(10,9,7,.22) 52%,rgba(10,9,7,0) 100%)}
+#scroll{position:relative;height:700vh;z-index:1}
+.caption{position:fixed;left:5vw;bottom:12vh;max-width:min(640px,88vw);z-index:10;pointer-events:none;opacity:0;transform:translateY(24px)}
+.caption .k{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+.caption h2{text-shadow:0 2px 24px rgba(0,0,0,.9);font-weight:400;font-size:clamp(34px,6vw,76px);line-height:1.02;letter-spacing:-.01em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.caption p{margin-top:16px;font-family:system-ui,sans-serif;font-size:clamp(15px,1.5vw,18px);line-height:1.55;color:#e6dfd1;max-width:46ch;text-shadow:0 1px 14px rgba(0,0,0,.8)}
+.progress{position:fixed;right:3vw;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:12px}
+.progress i{display:block;width:2px;height:26px;background:var(--line);transition:.3s}
+.progress i.on{background:var(--acc);height:42px}
+.hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:12;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+#shop{position:relative;z-index:2;background:var(--bg);padding:14vh 5vw 8vh}
+#shop .top{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}
+#shop h2{font-weight:400;font-size:clamp(34px,5vw,64px);line-height:1.05}
+#shop .top p{font-family:system-ui,sans-serif;color:var(--mute);max-width:40ch;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;margin-top:44px}
+.card{display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/5;overflow:hidden;background:#1a1612}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.06)}
+.card h3{font-weight:400;font-size:26px;margin:18px 0 6px}
+.card p{font-family:system-ui,sans-serif;color:var(--mute);font-size:15px;line-height:1.5;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-family:system-ui,sans-serif;font-size:13px;color:var(--mute)}
+.btn{display:inline-block;font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;background:var(--acc);color:#1a1205;padding:13px 20px;font-weight:600;transition:.2s}
+.btn:hover{background:var(--ink)}
+.bk{margin-top:44px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;font-family:system-ui,sans-serif}@media(max-width:860px){.bk{grid-template-columns:1fr}}.lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}.chip{border:1px solid var(--line);background:none;color:var(--ink);padding:12px 16px;font:inherit;font-size:14px;cursor:pointer;transition:.15s;min-width:64px}.chip:hover{border-color:var(--ink)}.chip.on{background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:600}.chip[disabled]{opacity:.3;cursor:not-allowed;text-decoration:line-through}.sum{border:1px solid var(--line);padding:28px;align-self:start;position:sticky;top:90px}.sum h3{font-weight:400;font-size:26px;margin-bottom:18px}.sum dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px;margin-bottom:22px}.sum dt{color:var(--mute)}.sum input{width:100%;background:#17130e;border:1px solid var(--line);color:var(--ink);padding:13px;font:inherit;font-size:15px;margin-bottom:16px}.sum .btn{width:100%;text-align:center;border:0;cursor:pointer}.sum .btn[aria-disabled=true]{opacity:.4;pointer-events:none}.note{font-size:12.5px;color:var(--mute);margin-top:14px;line-height:1.5}.how{margin-top:90px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;border-top:1px solid var(--line);padding-top:34px;font-family:system-ui,sans-serif}
+.how b{display:block;font-family:Georgia,serif;font-weight:400;font-size:20px;margin-bottom:8px}
+.how span{color:var(--mute);line-height:1.55;font-size:15px}
+footer{position:relative;z-index:2;background:#0a0907;padding:34px 5vw 50px;font-family:system-ui,sans-serif;font-size:12.5px;line-height:1.7;color:var(--mute)}
+footer a{color:var(--ink)}
+footer .demo{margin-top:14px;color:#8d8372}
+@media(max-width:700px){header a.cta{padding:8px 12px}.progress{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">The Dining Hall</div><a class="cta" href="#book">Book a table</a></header>
+<div id="stage"></div>
+<div id="scroll"></div>
+<div class="progress" id="prog"></div>
+<div class="hint" id="hint">Scroll</div>
+<section class="caption" data-i="0"><div class="k">Walk in</div><h2>Step into<br>the hall.</h2><p>Scroll to walk through the restaurant, then pick your date and time.</p></section>
+<section class="caption" data-i="1"><div class="k">The seating</div><h2>Tables for two.</h2><p>Wooden tables, soft light, a quiet corner for a small dinner.</p></section>
+<section class="caption" data-i="2"><div class="k">The round table</div><h2>Tables for groups.</h2><p>Round tables seat families and friends. Choose your party size below.</p></section>
+<section class="caption" data-i="3"><div class="k">The food</div><h2>Then the biryani.</h2><p>Your table is ready when you are. Book it in four taps.</p></section>
+<main id="shop"><div id="book"></div>
+  <div class="top"><h2>Book your table.</h2><p>Pick party size, day and time. Your booking request opens in WhatsApp, ready to send.</p></div>
+  <div class="bk">
+    <div>
+      <div class="lbl">1. Party size</div><div class="chips" id="party"></div>
+      <div class="lbl">2. Day</div><div class="chips" id="days"></div>
+      <div class="lbl">3. Time</div><div class="chips" id="times"></div>
+    </div>
+    <div class="sum"><h3>Your table</h3>
+      <dl><dt>Guests</dt><dd id="s-p">-</dd><dt>Day</dt><dd id="s-d">-</dd><dt>Time</dt><dd id="s-t">-</dd></dl>
+      <input id="nm" placeholder="Your name" autocomplete="name">
+      <a class="btn" id="go" href="#" aria-disabled="true">Send booking on WhatsApp</a>
+      <p class="note">Sample availability for this demo. The restaurant confirms your table in the chat.</p></div>
+  </div>
+  <div class="how"><div><b>1. Choose</b><span>Party size, day and time.</span></div><div><b>2. Send</b><span>WhatsApp opens with your booking written for you.</span></div><div><b>3. Confirmed</b><span>The restaurant replies to confirm your table.</span></div></div>
+</main>
+<footer>
+  <div>Photos from Wikimedia Commons. Dining hall: Biswarup Ganguly, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://commons.wikimedia.org/wiki/File:Stairs_Of_Heart_Cup_Coffee_Gachibowli_Restaurant_Interior_-_Hyderabad_2023-04-29_6455.jpg">source</a>). Tables: Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> (<a href="https://commons.wikimedia.org/wiki/File:Dining_setup_at_a_restaurant_with_glasses_and_utensils_on_tables.jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Table_set_for_dinner_in_a_restaurant.jpg">2</a>). Biryani: Dr. Chinchu C., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (<a href="https://commons.wikimedia.org/wiki/File:Chicken_Biryani_with_Boiled_Egg.jpg">source</a>). Images resized.</div>
+  <div class="demo">Demo website design by ITPrior Innovations. Restaurant name, times and contact are sample content, the photos show other venues.</div>
+</footer>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+const WA='918341736740';
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const BG=0x0f0d0a;
+scene.background=new THREE.Color(BG);
+scene.fog=new THREE.Fog(BG,8,34);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+
+const files=['interior','setup','table','biryani'];
+const GAP=14, N=files.length;
+const loader=new THREE.TextureLoader();
+const planes=[];
+files.forEach((f,i)=>{
+  const tex=loader.load('img/'+f+'.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;fit(m,t)});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:true}));
+  const side=(i%2?1:-1)*0.0;
+  m.position.set(side,0,-i*GAP-6);
+  m.userData.z=m.position.z;
+  scene.add(m);planes.push(m);
+});
+function fit(m,t){const a=t.image.width/t.image.height;const h=12;m.scale.set(h*a,h,1);}
+// small floating cherries-like specks (dust) for depth
+const dust=new THREE.BufferGeometry();const cnt=500,arr=new Float32Array(cnt*3);
+for(let i=0;i<cnt;i++){arr[i*3]=(Math.random()-.5)*30;arr[i*3+1]=(Math.random()-.5)*16;arr[i*3+2]=-Math.random()*(N*GAP+10)}
+dust.setAttribute('position',new THREE.BufferAttribute(arr,3));
+scene.add(new THREE.Points(dust,new THREE.PointsMaterial({size:.06,color:0xd9a441,transparent:true,opacity:.55,fog:true})));
+
+const state={p:0};
+const caps=[...document.querySelectorAll('.caption')];
+const prog=document.getElementById('prog');
+caps.forEach(()=>prog.appendChild(document.createElement('i')));
+const dots=[...prog.children];
+let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.create({trigger:'#scroll',start:'top top',end:'bottom bottom',scrub:1.2,onUpdate:s=>{state.p=s.progress}});
+gsap.to('#hint',{opacity:0,scrollTrigger:{trigger:'#scroll',start:'top top',end:'+=300',scrub:true}});
+
+function frame(){
+  const p=state.p;
+  const camZ=-p*(N-1)*GAP-0;
+  camera.position.z=camZ+4;
+  camera.position.x+=((mx*1.6)-camera.position.x)*.05;
+  camera.position.y+=((-my*1.0)-camera.position.y)*.05;
+  camera.lookAt(camera.position.x*.2,camera.position.y*.2,camera.position.z-10);
+  planes.forEach(m=>{
+    const d=camera.position.z-m.userData.z; // distance in front of camera (positive = plane ahead)
+    let o=1;
+    if(d<6)o=Math.max(0,(d-2)/4); // fade as camera passes through
+    if(d<2)o=0;
+    m.material.opacity=Math.max(0,Math.min(1,o));
+    m.visible=m.material.opacity>.01;
+  });
+  const seg=p*(N-1);
+  const fadeOut=Math.max(0,Math.min(1,(document.getElementById('shop').getBoundingClientRect().top-innerHeight*.55)/(innerHeight*.35)));
+  caps.forEach((c,i)=>{
+    const d=Math.abs(seg-i);
+    const v=Math.max(0,1-d*2.6);
+    c.style.opacity=v*fadeOut;c.style.transform='translateY('+((1-v)*24)+'px)';
+    dots[i].classList.toggle('on',Math.round(seg)===i);
+  });
+  const top=document.getElementById('shop').getBoundingClientRect().top;
+  stage.style.opacity=Math.max(0,Math.min(1,top/innerHeight));
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+frame();
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+// hide the fixed 3D layer once the shop section covers it
+const shop=document.getElementById('shop');
+const hdr=document.querySelector('.progress');
+new IntersectionObserver(es=>{es.forEach(e=>{const on=e.isIntersecting&&e.boundingClientRect.top<innerHeight*.5;caps.forEach(c=>c.style.visibility=on?'hidden':'visible');hdr.style.visibility=on?'hidden':'visible'})},{threshold:[0,.05]}).observe(shop);
+
+const $=id=>document.getElementById(id);
+const sel={p:null,d:null,t:null};
+const mk=(box,items,key,dis)=>{box.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.className='chip';b.textContent=it.label;if(it.off)b.disabled=true;b.onclick=()=>{sel[key]=it;[...box.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');upd()};box.appendChild(b)})};
+mk($('party'),[1,2,3,4,5,6,7,8].map(n=>({label:String(n),v:n})),'p');
+const days=[];const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);days.push({label:(i==0?'Today':i==1?'Tomorrow':names[d.getDay()])+' '+d.getDate()+' '+mon[d.getMonth()],v:d,i})}
+mk($('days'),days,'d');
+const slots=['12:30 PM','1:30 PM','2:30 PM','7:00 PM','8:00 PM','9:00 PM','10:00 PM'];
+mk($('times'),slots.map((t,k)=>({label:t,v:t,off:((k*7+3)%5===0)})),'t');
+function upd(){$('s-p').textContent=sel.p?sel.p.v+(sel.p.v>1?' people':' person'):'-';$('s-d').textContent=sel.d?sel.d.label:'-';$('s-t').textContent=sel.t?sel.t.v:'-';
+ const ok=sel.p&&sel.d&&sel.t;const g=$('go');g.setAttribute('aria-disabled',ok?'false':'true');
+ if(ok){const n=$('nm').value.trim();const m='Hi, I want to book a table. Guests: '+sel.p.v+'. Day: '+sel.d.label+'. Time: '+sel.t.v+'.'+(n?' Name: '+n+'.':'');g.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);g.target='_blank';g.rel='noopener'}}
+$('nm').addEventListener('input',upd);
+document.querySelector('header .cta').addEventListener('click',e=>{e.preventDefault();$('shop').scrollIntoView({behavior:'smooth'})});
+</script>
+</body>
+</html>
